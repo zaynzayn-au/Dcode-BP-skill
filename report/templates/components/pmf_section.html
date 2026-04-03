@@ -1,0 +1,82 @@
+{# PMF Evaluation — Product/Business PMF spectrum + pseudo-PMF risks #}
+<div class="page-break">
+    <div class="page-header">
+        <span class="company-label">{{ company_name }}</span>
+        <span>PMF评估 | {{ generated_at }}</span>
+    </div>
+
+    <div class="section-header">PMF评估 Product-Market Fit Evaluation</div>
+
+    {# Product PMF Spectrum #}
+    <div class="mb-16">
+        <div class="pmf-label">产品侧 PMF：{{ pmf.product_pmf }}</div>
+        {% set pmf_levels = ["完全无PMF", "弱PMF假设", "初步PMF", "清晰PMF", "强PMF"] %}
+        {{ pmf_product_spectrum_svg }}
+        {% if pmf.product_pmf_signals %}
+        <div class="text-sm text-muted mt-8">
+            信号：{% for sig in pmf.product_pmf_signals %}{{ sig }}{% if not loop.last %}；{% endif %}{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {# Business PMF Spectrum #}
+    <div class="mb-16">
+        <div class="pmf-label">商业侧 PMF：{{ pmf.business_pmf }}</div>
+        {{ pmf_business_spectrum_svg }}
+        {% if pmf.business_pmf_signals %}
+        <div class="text-sm text-muted mt-8">
+            信号：{% for sig in pmf.business_pmf_signals %}{{ sig }}{% if not loop.last %}；{% endif %}{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {# Consistency Check #}
+    {% if pmf.consistency_flag %}
+    <div class="alert-bar warning">
+        <div class="alert-title">PMF一致性警告（光谱差距：{{ pmf.consistency_gap }}级）</div>
+        <div>{{ pmf.consistency_note }}</div>
+    </div>
+    {% endif %}
+
+    {# Pseudo-PMF Risks #}
+    {% if pmf.pseudo_risks %}
+    <div class="section-subheader" style="color: var(--seg-mod-weak);">
+        伪PMF风险检测（综合风险等级：{{ pmf.pseudo_risk_level }}）
+    </div>
+    <table class="data-table">
+        <tr>
+            <th style="width: 140px;">风险类型</th>
+            <th>描述</th>
+            <th style="width: 60px;">等级</th>
+        </tr>
+        {% for risk in pmf.pseudo_risks %}
+        <tr>
+            <td style="font-weight: 600;">{{ risk.type_label }}</td>
+            <td>
+                {{ risk.description }}
+                {% if risk.evidence %}
+                <div class="text-sm text-muted">证据：{{ risk.evidence }}</div>
+                {% endif %}
+            </td>
+            <td class="text-center">{{ risk.risk_level }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    {# Industry PMF Benchmark #}
+    {% if pmf.benchmark %}
+    <div class="section-subheader">行业PMF基准</div>
+    <div class="dim-ref-box">
+        {% if pmf.benchmark.get('core_metrics') %}
+        <div><span class="ref-label">核心指标：</span>{{ pmf.benchmark.core_metrics }}</div>
+        {% endif %}
+        {% if pmf.benchmark.get('clear_pmf_threshold') %}
+        <div><span class="ref-label">清晰PMF阈值：</span>{{ pmf.benchmark.clear_pmf_threshold }}</div>
+        {% endif %}
+        {% if pmf.benchmark.get('stage_expectation') %}
+        <div><span class="ref-label">阶段期望：</span>{{ pmf.benchmark.stage_expectation }}</div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>

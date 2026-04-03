@@ -1,0 +1,78 @@
+{# Data Availability Checklist — Shows what data exists and what analyses were performed #}
+<div class="page-break">
+    <div class="page-header">
+        <span class="company-label">{{ company_name }}</span>
+        <span>数据与分析范围 | {{ generated_at }}</span>
+    </div>
+
+    <div class="section-header">数据与分析范围 Data & Analysis Scope</div>
+
+    <p class="text-sm text-muted" style="margin-bottom: 12px;">
+        以下清单展示本次分析所基于的数据来源及实际执行的分析模块。标记为"未提供"的数据项不影响已完成分析模块的有效性，但可能限制相关维度的置信度。
+    </p>
+
+    {# Two-column layout: Data Available + Analyses Performed #}
+    <div class="two-col">
+        <div class="col">
+            <div class="section-subheader" style="margin-top: 0;">BP数据可用性</div>
+            <table class="data-table checklist-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50%;">数据项</th>
+                        <th style="width: 25%;">状态</th>
+                        <th style="width: 25%;">影响</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in data_checklist.data_items %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>
+                            {% if item.available %}
+                            <span class="check-available">&#10003; 已提供</span>
+                            {% else %}
+                            <span class="check-missing">&mdash; 未提供</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-sm">{{ item.impact }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col">
+            <div class="section-subheader" style="margin-top: 0;">分析模块执行状态</div>
+            <table class="data-table checklist-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60%;">分析模块</th>
+                        <th style="width: 40%;">状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for module in data_checklist.analysis_modules %}
+                    <tr>
+                        <td>{{ module.name }}</td>
+                        <td>
+                            {% if module.status == "completed" %}
+                            <span class="check-available">&#10003; 已完成</span>
+                            {% elif module.status == "partial" %}
+                            <span class="check-partial">&#9651; 部分完成</span>
+                            {% else %}
+                            <span class="check-skipped">&#9675; 数据不足跳过</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if data_checklist.note %}
+    <div class="dim-ref-box no-break" style="margin-top: 12px; border-left: 3px solid var(--seg-moderate);">
+        <span class="ref-label">说明：</span>{{ data_checklist.note }}
+    </div>
+    {% endif %}
+</div>

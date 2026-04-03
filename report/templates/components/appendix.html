@@ -1,0 +1,62 @@
+{# Appendix — Methodology, data sources, disclaimers #}
+<div class="page-break">
+    <div class="page-header">
+        <span class="company-label">{{ company_name }}</span>
+        <span>附录 | {{ generated_at }}</span>
+    </div>
+
+    <div class="section-header">附录 Appendix</div>
+
+    <div class="section-subheader">分析方法论</div>
+    <div class="appendix-note">
+        <p>本报告由 BPBot v3.0 分析引擎自动生成，采用以下方法论：</p>
+        <p><strong>评估框架：</strong>五维深度分析（团队、产品、市场、商业模式、财务），每个维度独立评级（强/中强/中/中弱/弱），加权合成综合评价。</p>
+        <p><strong>评分机制：</strong>混合评分系统 — 分段评级（70%权重）+ 定量辅助（30%权重）。阶段自适应权重根据项目融资轮次自动调整，行业调整因子根据所属行业微调。</p>
+        <p><strong>风险控制：</strong>一票否决机制 — 任何维度评级为"弱"将锁定综合评价上限为"中弱"。黄色预警 — "中弱"+ 低置信度维度标记重点关注。</p>
+        <p><strong>PMF评估：</strong>五级光谱非二元评估（完全无PMF → 强PMF），包含六类伪PMF风险检测和产品/商业一致性校验。</p>
+        {% if has_external_data %}
+        <p><strong>外部验证：</strong>Phase 1.5 外部数据检索对BP声明进行多源交叉验证（技术、市场、团队三个维度）。</p>
+        {% endif %}
+    </div>
+
+    <div class="section-subheader">报告信息</div>
+    <table class="data-table">
+        <tr>
+            <th style="width: 140px;">项目</th>
+            <th>内容</th>
+        </tr>
+        <tr>
+            <td>分析框架版本</td>
+            <td>{{ framework_version }}</td>
+        </tr>
+        <tr>
+            <td>报告生成时间</td>
+            <td>{{ generated_at_full }}</td>
+        </tr>
+        {% if analysis_duration %}
+        <tr>
+            <td>分析耗时</td>
+            <td>{{ analysis_duration }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <td>BP文档质量</td>
+            <td>{{ bp_quality_score }} / 5</td>
+        </tr>
+    </table>
+
+    {% if missing_critical_info %}
+    <div class="section-subheader">BP关键缺失信息</div>
+    <ul class="sr-list">
+        {% for info in missing_critical_info %}
+        <li>{{ info }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <div class="section-subheader">免责声明</div>
+    <div class="appendix-note">
+        <p>本报告仅供参考，不构成任何投资建议。报告基于所提供的商业计划书内容和公开数据生成，分析结论的准确性受限于输入数据的质量和完整性。投资决策应结合独立的尽职调查和专业判断。</p>
+        <p>报告中的评级和评分体系基于算法模型，可能存在偏差。使用者应自行评估报告结论的适用性，并对据此做出的任何投资决策承担全部责任。</p>
+    </div>
+</div>

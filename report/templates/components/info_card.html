@@ -1,0 +1,124 @@
+{# Info Card — Phase 1 compressed information #}
+<div class="page-break">
+    <div class="page-header">
+        <span class="company-label">{{ company_name }}</span>
+        <span>信息压缩卡 | {{ generated_at }}</span>
+    </div>
+
+    <div class="section-header">信息压缩卡 Information Card</div>
+
+    {# Plain Language Summary (v3.1) #}
+    {% if info_card.plain_language_summary %}
+    <div class="dim-ref-box no-break" style="border-left: 3px solid var(--seg-mod-strong); background: #f0f7f0; padding: 10px 14px; margin-bottom: 12px;">
+        <span class="ref-label" style="font-weight: 700; display: block; margin-bottom: 4px;">通俗解读（非技术版）</span>
+        <div style="font-size: 10pt; line-height: 1.7;">{{ info_card.plain_language_summary }}</div>
+        {% if info_card.use_case_example %}
+        <div style="font-size: 9pt; color: var(--text-secondary); margin-top: 6px; border-top: 1px solid #d0e0d0; padding-top: 6px;">
+            <span style="font-weight: 600;">典型使用场景：</span>{{ info_card.use_case_example }}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {# Basic info row #}
+    <table class="data-table">
+        <tr>
+            <th>项目</th>
+            <th>内容</th>
+        </tr>
+        <tr>
+            <td style="width: 120px; font-weight: 600;">价值主张</td>
+            <td>{{ info_card.value_proposition or '—' }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">BP完整度</td>
+            <td>{{ info_card.bp_completeness }}</td>
+        </tr>
+        {% if info_card.team_summary %}
+        <tr>
+            <td style="font-weight: 600;">团队概况</td>
+            <td>{{ info_card.team_summary }}</td>
+        </tr>
+        {% endif %}
+    </table>
+
+    {# Key Metrics #}
+    {% if info_card.key_metrics %}
+    <div class="section-subheader">核心数据摘要</div>
+    <ul class="sr-list">
+        {% for m in info_card.key_metrics %}
+        <li>{{ m }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {# Funding History #}
+    {% if info_card.funding_history %}
+    <div class="section-subheader">融资历史</div>
+    <ul class="sr-list">
+        {% for f in info_card.funding_history %}
+        <li>{{ f }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {# Highlights #}
+    {% if info_card.highlights %}
+    <div class="section-subheader" style="color: var(--seg-mod-strong);">待验证亮点</div>
+    {% for h in info_card.highlights %}
+    <div class="signal-card highlight">
+        <span class="signal-tag">{{ h.tag }}</span>
+        <div class="signal-desc">{{ h.description }}</div>
+        <div class="signal-meta">
+            {% if h.bp_source %}来源：{{ h.bp_source }}{% endif %}
+            {% if h.verification %} | 验证路径：{{ h.verification }}{% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {# Concerns #}
+    {% if info_card.concerns %}
+    <div class="section-subheader" style="color: var(--seg-mod-weak);">待验证疑点</div>
+    {% for c in info_card.concerns %}
+    <div class="signal-card concern">
+        <span class="signal-tag">{{ c.tag }}</span>
+        <div class="signal-desc">{{ c.description }}</div>
+        <div class="signal-meta">
+            {% if c.bp_source %}来源：{{ c.bp_source }}{% endif %}
+            {% if c.verification %} | 验证路径：{{ c.verification }}{% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {# Missing Info #}
+    {% if info_card.missing_info %}
+    <div class="section-subheader" style="color: var(--seg-weak);">关键缺失信息</div>
+    {% for m in info_card.missing_info %}
+    <div class="signal-card missing">
+        <span class="severity-tag {{ m.severity_css }}">{{ m.severity_label }}</span>
+        <div class="signal-desc">{{ m.description }}</div>
+        {% if m.verification %}
+        <div class="signal-meta">验证路径：{{ m.verification }}</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {# Industry Snapshot #}
+    {% if info_card.industry_snapshot %}
+    <div class="section-subheader">行业快照</div>
+    <div class="narrative">{{ info_card.industry_snapshot }}</div>
+    {% endif %}
+
+    {# Extra Observations #}
+    {% if info_card.extra_observations %}
+    <div class="section-subheader">补充观察</div>
+    <ul class="sr-list">
+        {% for obs in info_card.extra_observations %}
+        <li>{{ obs }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>

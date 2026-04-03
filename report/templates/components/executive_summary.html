@@ -1,0 +1,104 @@
+{# Executive Summary — Overall rating, decision, key points #}
+<div class="page-break">
+    <div class="page-header">
+        <span class="company-label">{{ company_name }}</span>
+        <span>BP投资分析报告 | {{ generated_at }}</span>
+    </div>
+
+    <div class="section-header">执行摘要 Executive Summary</div>
+
+    {# Rating + Decision badges #}
+    <div class="exec-grid">
+        <div class="exec-rating">
+            <div class="label">综合评价</div>
+            <div class="badge badge-lg {{ overall_segment_css }}">{{ overall_segment }}</div>
+            <div class="label mt-8">置信度</div>
+            <div><span class="conf-dot {{ confidence_css }}"></span> {{ confidence }}</div>
+            <div style="margin-top: 8px;">
+                {{ segment_gauge_svg }}
+            </div>
+        </div>
+
+        <div class="exec-rating">
+            <div class="label">投资建议</div>
+            <div class="badge badge-lg {{ decision_css }}">{{ decision_label }}</div>
+            {% if include_internal %}
+            <div class="label mt-8">内部参考分</div>
+            <div style="font-size: 14pt; font-weight: 700;">{{ "%.0f"|format(internal_score) }} <span class="text-sm text-muted">/ 100 ({{ internal_grade }})</span></div>
+            {% endif %}
+        </div>
+
+        <div class="exec-details">
+            {% if summary %}
+            <div style="font-size: 10pt; line-height: 1.6; margin-bottom: 10px;">{{ summary }}</div>
+            {% endif %}
+            {% if investment_suggestion %}
+            <div class="dim-ref-box">
+                <span class="ref-label">下一步建议：</span>{{ investment_suggestion }}
+            </div>
+            {% endif %}
+            {% if funding_benchmark %}
+            <div class="dim-ref-box">
+                <span class="ref-label">融资对标：</span>{{ funding_benchmark }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# Veto / Warning alerts #}
+    {% if veto_triggered %}
+    <div class="alert-bar veto">
+        <div class="alert-title">一票否决触发</div>
+        {% for alert in veto_alerts %}
+        <div>{{ alert }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if yellow_warnings %}
+    <div class="alert-bar warning">
+        <div class="alert-title">黄色预警</div>
+        {% for w in yellow_warnings %}
+        <div>{{ w }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# Strengths / Risks two columns with evidence chains #}
+    <div class="two-col mt-12">
+        <div class="col">
+            <div class="section-subheader" style="color: var(--seg-strong);">主要优势 Top Strengths</div>
+            <ul class="sr-list strengths">
+                {% for s in main_strengths %}
+                {% if s is mapping %}
+                <li>
+                    <div class="sr-point">{{ s.point }}</div>
+                    {% if s.evidence %}
+                    <div class="sr-evidence">{{ s.evidence }}</div>
+                    {% endif %}
+                </li>
+                {% else %}
+                <li>{{ s }}</li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="col">
+            <div class="section-subheader" style="color: var(--seg-weak);">关键风险 Key Risks</div>
+            <ul class="sr-list risks">
+                {% for r in key_risks %}
+                {% if r is mapping %}
+                <li>
+                    <div class="sr-point">{{ r.point }}</div>
+                    {% if r.evidence %}
+                    <div class="sr-evidence">{{ r.evidence }}</div>
+                    {% endif %}
+                </li>
+                {% else %}
+                <li>{{ r }}</li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ company_name }} — BP投资分析报告</title>
+    <link rel="stylesheet" href="report.css">
+</head>
+<body>
+    {# 1. Cover Page #}
+    {% include "components/cover.html" %}
+
+    {# 2. Executive Summary #}
+    {% include "components/executive_summary.html" %}
+
+    {# 2.5 Data & Analysis Scope Checklist #}
+    {% if data_checklist %}
+    {% include "components/data_checklist.html" %}
+    {% endif %}
+
+    {# 3. Info Card (Phase 1) — optional #}
+    {% if has_info_card %}
+    {% include "components/info_card.html" %}
+    {% endif %}
+
+    {# 4-8. Five Dimension Analysis Pages #}
+    {% for dim in dimensions %}
+    {% include "components/dimension.html" %}
+    {% endfor %}
+
+    {# 9. PMF Evaluation — optional #}
+    {% if has_pmf %}
+    {% include "components/pmf_section.html" %}
+    {% endif %}
+
+    {# 9.5 External Data Verification — optional #}
+    {% if has_external_data %}
+    {% include "components/external_data.html" %}
+    {% endif %}
+
+    {# 10. Score Card Summary Table #}
+    {% include "components/scorecard.html" %}
+
+    {# 11. Deal Memo — optional #}
+    {% if has_deal_memo %}
+    {% include "components/deal_memo.html" %}
+    {% endif %}
+
+    {# 12. Appendix #}
+    {% include "components/appendix.html" %}
+</body>
+</html>

@@ -1,0 +1,19 @@
+{# Cover Page — Full-page dark navy background #}
+<div class="cover-page">
+    <div class="watermark">{{ watermark_text }}</div>
+
+    <div class="report-type">BP 投资分析报告</div>
+
+    <div class="company-name">{{ company_name }}</div>
+
+    <div class="sub-title">Investment Analysis Report</div>
+
+    <div class="divider"></div>
+
+    <div class="meta-row">行业：<span>{{ industry }}</span></div>
+    <div class="meta-row">阶段：<span>{{ stage }}</span></div>
+    <div class="meta-row">融资需求：<span>{{ funding_ask }}</span></div>
+    <div class="meta-row" style="margin-top: 20px;">报告日期：<span>{{ generated_at }}</span></div>
+
+    <div class="branding">BPBot v3.0 | 框架版本 {{ framework_version }}</div>
+</div>

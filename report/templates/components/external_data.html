@@ -1,0 +1,115 @@
+{# External Data Sources — shows all external sources used in analysis #}
+<div class="page-break">
+    <div class="page-header">
+        <span class="company-label">{{ company_name }}</span>
+        <span>外部数据验证 | {{ generated_at }}</span>
+    </div>
+
+    <div class="section-header">
+        <div class="section-header-icon">&#128269;</div>
+        外部数据验证摘要
+    </div>
+
+    <div class="external-data-summary">
+        <div class="ext-stat-row">
+            <div class="ext-stat">
+                <span class="ext-stat-value">{{ external_data_source_count }}</span>
+                <span class="ext-stat-label">数据源</span>
+            </div>
+            <div class="ext-stat">
+                <span class="ext-stat-value">{{ external_data_total_results }}</span>
+                <span class="ext-stat-label">有效结果</span>
+            </div>
+            <div class="ext-stat">
+                <span class="ext-stat-value ext-sufficiency-{{ external_data_sufficiency|lower }}">{{ external_data_sufficiency_label }}</span>
+                <span class="ext-stat-label">数据充分度</span>
+            </div>
+        </div>
+    </div>
+
+    {# Competitor Funding Table #}
+    {% if competitor_funding_table %}
+    <div class="section-subheader" style="margin-top: var(--space-lg);">竞品/市场融资数据</div>
+    <table class="ext-data-table">
+        <thead>
+            <tr>
+                <th style="width: 35%;">标题</th>
+                <th style="width: 40%;">摘要</th>
+                <th style="width: 10%;">来源</th>
+                <th style="width: 15%;">链接</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in competitor_funding_table %}
+            <tr>
+                <td class="ext-title">{{ row.title|truncate(50) }}</td>
+                <td class="ext-summary">{{ row.summary|truncate(100) }}</td>
+                <td class="ext-source">{{ row.source_domain }}</td>
+                <td><a href="{{ row.url }}" class="ext-link" target="_blank">查看 &#8599;</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {# Company/Team Verification Table #}
+    {% if team_data_table %}
+    <div class="section-subheader" style="margin-top: var(--space-lg);">公司/团队验证数据</div>
+    <table class="ext-data-table">
+        <thead>
+            <tr>
+                <th style="width: 35%;">标题</th>
+                <th style="width: 40%;">摘要</th>
+                <th style="width: 10%;">来源</th>
+                <th style="width: 15%;">链接</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in team_data_table %}
+            <tr>
+                <td class="ext-title">{{ row.title|truncate(50) }}</td>
+                <td class="ext-summary">{{ row.summary|truncate(100) }}</td>
+                <td class="ext-source">{{ row.source_domain }}</td>
+                <td><a href="{{ row.url }}" class="ext-link" target="_blank">查看 &#8599;</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {# Tech/Community Signals #}
+    {% if tech_data_table %}
+    <div class="section-subheader" style="margin-top: var(--space-lg);">技术/社区信号</div>
+    <table class="ext-data-table">
+        <thead>
+            <tr>
+                <th style="width: 35%;">标题</th>
+                <th style="width: 25%;">摘要</th>
+                <th style="width: 15%;">信号</th>
+                <th style="width: 10%;">来源</th>
+                <th style="width: 15%;">链接</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in tech_data_table %}
+            <tr>
+                <td class="ext-title">{{ row.title|truncate(50) }}</td>
+                <td class="ext-summary">{{ row.summary|truncate(80) }}</td>
+                <td class="ext-engagement">{{ row.engagement }}</td>
+                <td class="ext-source">{{ row.source_domain }}</td>
+                <td><a href="{{ row.url }}" class="ext-link" target="_blank">查看 &#8599;</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% if external_data_errors %}
+    <div class="ext-errors" style="margin-top: var(--space-md);">
+        <strong>检索异常：</strong>
+        {% for err in external_data_errors %}
+        <span class="ext-error-item">{{ err }}</span>{% if not loop.last %}; {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>

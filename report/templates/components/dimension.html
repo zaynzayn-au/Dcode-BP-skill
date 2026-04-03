@@ -1,0 +1,325 @@
+{# Dimension Analysis — Reused for each of the 5 scoring dimensions #}
+{# Variable `dim` is the current dimension dict from the loop #}
+<div class="page-break">
+    <div class="page-header">
+        <span class="company-label">{{ company_name }}</span>
+        <span>{{ dim.name }} | {{ generated_at }}</span>
+    </div>
+
+    {# Dimension header with rating badge #}
+    <div class="dim-header">
+        <div class="dim-title">{{ dim.name }}</div>
+        <div class="dim-badges">
+            <span class="badge {{ dim.segment_css }}">{{ dim.segment }}</span>
+            <span style="font-size: 9pt; color: var(--text-secondary);">
+                <span class="conf-dot {{ dim.confidence_css }}"></span>置信度 {{ dim.confidence }}
+            </span>
+            <span style="font-size: 8pt; color: var(--text-muted);">权重 {{ dim.weight_pct }}</span>
+        </div>
+    </div>
+
+    {% if dim.has_error %}
+    <div class="alert-bar warning">
+        <div class="alert-title">模块分析出错</div>
+        <div>{{ dim.error }}</div>
+    </div>
+    {% else %}
+
+    {# Strengths / Risks with evidence chains #}
+    <div class="two-col mb-12">
+        <div class="col">
+            <div class="section-subheader" style="color: var(--seg-strong); margin-top: 0;">关键优势</div>
+            <ul class="sr-list strengths">
+                {% for s in dim.key_strengths %}
+                {% if s is mapping %}
+                <li>
+                    <div class="sr-point">{{ s.point }}</div>
+                    {% if s.evidence %}
+                    <div class="sr-evidence">{{ s.evidence }}</div>
+                    {% endif %}
+                </li>
+                {% else %}
+                <li>{{ s }}</li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="col">
+            <div class="section-subheader" style="color: var(--seg-weak); margin-top: 0;">关键风险</div>
+            <ul class="sr-list risks">
+                {% for r in dim.key_risks %}
+                {% if r is mapping %}
+                <li>
+                    <div class="sr-point">{{ r.point }}</div>
+                    {% if r.evidence %}
+                    <div class="sr-evidence">{{ r.evidence }}</div>
+                    {% endif %}
+                </li>
+                {% else %}
+                <li>{{ r }}</li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    {# Comparable Reference #}
+    {% if dim.comparable_reference %}
+    <div class="dim-ref-box no-break">
+        <span class="ref-label">对标参考：</span>{{ dim.comparable_reference }}
+    </div>
+    {% endif %}
+
+    {# Missing Info for this dimension #}
+    {% if dim.missing_info %}
+    <div class="dim-ref-box no-break" style="border-left: 3px solid var(--seg-mod-weak);">
+        <span class="ref-label">待补充信息：</span>
+        {% for info in dim.missing_info %}
+        <span>{{ info }}{% if not loop.last %}；{% endif %}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# Confidence Reason #}
+    {% if dim.confidence_reason %}
+    <div class="text-sm text-muted mb-8">置信度说明：{{ dim.confidence_reason }}</div>
+    {% endif %}
+
+    {# External Data Reference #}
+    {% if dim.external_data_used and dim.external_data_refs %}
+    <div class="text-sm text-muted mb-8">
+        外部数据验证：{% for ref in dim.external_data_refs %}{{ ref }}{% if not loop.last %}、{% endif %}{% endfor %}
+    </div>
+    {% endif %}
+
+    {# v3.1: Competitive Landscape Table (market dimension) #}
+    {% if dim.competitive_landscape and dim.competitive_landscape.competitors %}
+    <div class="section-subheader">结构化竞品图谱</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>竞品类别</th>
+                <th>公司</th>
+                <th>产品</th>
+                <th>与标的区别</th>
+                <th>融资阶段</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for comp in dim.competitive_landscape.competitors %}
+            <tr>
+                <td style="font-weight: 600; font-size: 8pt;">{{ comp.category }}</td>
+                <td>{{ comp.company }}</td>
+                <td>{{ comp.product }}</td>
+                <td style="font-size: 8pt;">{{ comp.differentiation }}</td>
+                <td style="font-size: 8pt;">{{ comp.funding_stage }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if dim.competitive_landscape.big_tech_threat %}
+    <div class="dim-ref-box no-break" style="border-left: 3px solid var(--seg-mod-weak); margin-top: 6px;">
+        <span class="ref-label">大厂威胁评估：</span>{{ dim.competitive_landscape.big_tech_threat }}
+    </div>
+    {% endif %}
+    {% if dim.competitive_landscape.procurement_landscape %}
+    <div class="dim-ref-box no-break" style="border-left: 3px solid var(--seg-moderate); margin-top: 6px;">
+        <span class="ref-label">采购/招标格局：</span>{{ dim.competitive_landscape.procurement_landscape }}
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {# Competition Map Chart (market dimension only) #}
+    {% if dim.module_id == "market_timing_validated" and competition_map_svg %}
+    <div class="section-subheader">市场竞争格局图</div>
+    <div class="chart-container" style="text-align: center; margin: 12px 0;">
+        {{ competition_map_svg }}
+    </div>
+    {% endif %}
+
+    {# Value Chain Position Chart (market dimension only) #}
+    {% if dim.module_id == "market_timing_validated" and value_chain_svg %}
+    <div class="section-subheader">产业链定位</div>
+    <div class="chart-container" style="text-align: center; margin: 12px 0;">
+        {{ value_chain_svg }}
+    </div>
+    {% endif %}
+
+    {# v3.1: Growth Path (market dimension) #}
+    {% if dim.growth_path %}
+    <div class="section-subheader">增长路径拆解</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>阶段</th>
+                <th>增长逻辑</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if dim.growth_path.short_term %}
+            <tr>
+                <td style="font-weight: 600; width: 100px;">短期（0-12月）</td>
+                <td>{{ dim.growth_path.short_term }}</td>
+            </tr>
+            {% endif %}
+            {% if dim.growth_path.mid_term %}
+            <tr>
+                <td style="font-weight: 600;">中期（1-3年）</td>
+                <td>{{ dim.growth_path.mid_term }}</td>
+            </tr>
+            {% endif %}
+            {% if dim.growth_path.long_term %}
+            <tr>
+                <td style="font-weight: 600;">长期（3-5年）</td>
+                <td>{{ dim.growth_path.long_term }}</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+    {% if dim.growth_path.one_line_summary %}
+    <div class="dim-ref-box no-break" style="margin-top: 6px;">
+        <span class="ref-label">增长逻辑一句话：</span>{{ dim.growth_path.one_line_summary }}
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {# v3.1: Pricing Analysis (business dimension) #}
+    {% if dim.pricing_analysis %}
+    <div class="section-subheader">定价与行业基准</div>
+    <table class="data-table">
+        <tr>
+            <th>项目</th>
+            <th>分析</th>
+        </tr>
+        {% if dim.pricing_analysis.product_pricing %}
+        <tr>
+            <td style="width: 120px; font-weight: 600;">产品定价</td>
+            <td>{{ dim.pricing_analysis.product_pricing }}</td>
+        </tr>
+        {% endif %}
+        {% if dim.pricing_analysis.industry_benchmark %}
+        <tr>
+            <td style="font-weight: 600;">行业基准</td>
+            <td>{{ dim.pricing_analysis.industry_benchmark }}</td>
+        </tr>
+        {% endif %}
+        {% if dim.pricing_analysis.revenue_ceiling %}
+        <tr>
+            <td style="font-weight: 600;">收入天花板</td>
+            <td>{{ dim.pricing_analysis.revenue_ceiling }}</td>
+        </tr>
+        {% endif %}
+    </table>
+    {% endif %}
+
+    {# v3.1: Valuation Analysis (financial dimension) #}
+    {% if dim.valuation_analysis %}
+    {# Public Comps Table #}
+    {% if dim.valuation_analysis.public_comps %}
+    <div class="section-subheader">二级市场可比公司（PS对标）</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>公司</th>
+                <th>市场</th>
+                <th>收入/ARR</th>
+                <th>市值/估值</th>
+                <th>PS倍数</th>
+                <th>增速</th>
+                <th>相似度</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for comp in dim.valuation_analysis.public_comps %}
+            <tr>
+                <td>{{ comp.company }}</td>
+                <td>{{ comp.market }}</td>
+                <td>{{ comp.revenue }}</td>
+                <td>{{ comp.valuation }}</td>
+                <td style="font-weight: 600;">{{ comp.ps_multiple }}</td>
+                <td>{{ comp.growth_rate }}</td>
+                <td style="font-size: 8pt;">{{ comp.relevance }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {# Private Comps Table #}
+    {% if dim.valuation_analysis.private_comps %}
+    <div class="section-subheader">一级市场可比交易</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>公司</th>
+                <th>轮次</th>
+                <th>金额</th>
+                <th>投后估值</th>
+                <th>PS倍数</th>
+                <th>时间</th>
+                <th>相似度</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for comp in dim.valuation_analysis.private_comps %}
+            <tr>
+                <td>{{ comp.company }}</td>
+                <td>{{ comp.round }}</td>
+                <td>{{ comp.amount }}</td>
+                <td>{{ comp.post_money }}</td>
+                <td style="font-weight: 600;">{{ comp.ps_multiple }}</td>
+                <td>{{ comp.date }}</td>
+                <td style="font-size: 8pt;">{{ comp.relevance }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {# Sensitivity Matrix #}
+    {% if dim.valuation_analysis.sensitivity_matrix %}
+    <div class="section-subheader">估值敏感性矩阵</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>收入场景</th>
+                <th>年收入</th>
+                <th>10x PS</th>
+                <th>15x PS</th>
+                <th>20x PS</th>
+                <th>25x PS</th>
+                <th>30x PS</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in dim.valuation_analysis.sensitivity_matrix %}
+            <tr>
+                <td style="font-weight: 600;">{{ row.scenario }}</td>
+                <td>{{ row.revenue }}</td>
+                <td>{{ row.ps_10x }}</td>
+                <td>{{ row.ps_15x }}</td>
+                <td>{{ row.ps_20x }}</td>
+                <td>{{ row.ps_25x }}</td>
+                <td>{{ row.ps_30x }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {# Valuation Conclusion #}
+    {% if dim.valuation_analysis.conclusion %}
+    <div class="dim-ref-box no-break" style="border-left: 3px solid var(--seg-mod-strong); margin-top: 6px;">
+        <span class="ref-label">估值分析结论：</span>{{ dim.valuation_analysis.conclusion }}
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {# Analysis Narrative #}
+    {% if dim.content %}
+    <div class="section-subheader">详细分析</div>
+    <div class="narrative">{{ dim.content | markdown_to_html }}</div>
+    {% endif %}
+
+    {% endif %}
+</div>

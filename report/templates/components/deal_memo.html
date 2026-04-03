@@ -1,0 +1,11 @@
+{# Deal Memo — Comprehensive investment memo narrative #}
+<div class="page-break">
+    <div class="page-header">
+        <span class="company-label">{{ company_name }}</span>
+        <span>投资备忘录 | {{ generated_at }}</span>
+    </div>
+
+    <div class="section-header">投资备忘录 Deal Memo</div>
+
+    <div class="narrative">{{ deal_memo_content | markdown_to_html }}</div>
+</div>

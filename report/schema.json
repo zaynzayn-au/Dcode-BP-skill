@@ -1,0 +1,472 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BP Analysis Report Data",
+  "description": "BP投资分析 Skill 输出的 JSON 结构，用于生成 PDF 报告",
+  "type": "object",
+  "required": ["metadata", "score_card", "dimensions"],
+  "properties": {
+    "framework_version": {
+      "type": "string",
+      "description": "分析框架版本",
+      "default": "v3.0-skill"
+    },
+    "analysis_duration": {
+      "type": "string",
+      "description": "分析耗时（如 '45.2s'）",
+      "default": ""
+    },
+    "watermark_text": {
+      "type": "string",
+      "default": "机密 | CONFIDENTIAL"
+    },
+    "include_internal": {
+      "type": "boolean",
+      "default": false
+    },
+
+    "metadata": {
+      "type": "object",
+      "required": ["company_name", "industry", "stage"],
+      "properties": {
+        "company_name": {
+          "type": "string",
+          "description": "公司名称"
+        },
+        "industry": {
+          "type": "string",
+          "enum": ["saas", "consumer", "hardware", "biotech", "ai", "fintech", "enterprise", "healthcare", "education", "energy", "other"],
+          "description": "行业分类"
+        },
+        "stage": {
+          "type": "string",
+          "enum": ["angel", "pre_seed", "pre_a", "series_a", "series_b", "series_c", "pre_ipo", "unknown"],
+          "description": "融资阶段"
+        },
+        "funding_ask": {
+          "type": "string",
+          "description": "融资需求（如 '1000万美元'）"
+        },
+        "bp_quality_score": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "BP文档质量 1-5"
+        },
+        "missing_critical_info": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "BP中关键缺失信息"
+        }
+      }
+    },
+
+    "score_card": {
+      "type": "object",
+      "required": ["overall_segment", "decision", "confidence"],
+      "properties": {
+        "overall_segment": {
+          "type": "string",
+          "enum": ["强", "中强", "中", "中弱", "弱"],
+          "description": "综合评级"
+        },
+        "decision": {
+          "type": "string",
+          "enum": ["deep_dd", "meet_founder", "hold", "pass"],
+          "description": "投资决策"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["high", "medium", "low"],
+          "description": "综合置信度"
+        },
+        "summary": {
+          "type": "string",
+          "description": "一句话综合评价"
+        },
+        "main_strengths": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Top 3 优势"
+        },
+        "key_risks": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Top 3 风险"
+        },
+        "investment_suggestion": {
+          "type": "string",
+          "description": "下一步建议"
+        },
+        "funding_benchmark": {
+          "type": "string",
+          "description": "融资对标参考"
+        },
+        "veto_triggered": {
+          "type": "boolean",
+          "default": false
+        },
+        "veto_alerts": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "yellow_warnings": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "internal_score": {
+          "type": "number",
+          "description": "内部参考分 0-100"
+        },
+        "internal_grade": {
+          "type": "string"
+        }
+      }
+    },
+
+    "dimensions": {
+      "type": "array",
+      "description": "五维分析结果（按顺序）",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["module_id", "segment", "confidence"],
+        "properties": {
+          "module_id": {
+            "type": "string",
+            "enum": [
+              "team_founder_fit",
+              "product_tech_validated",
+              "market_timing_validated",
+              "business_pmf_unit_econ",
+              "financial_valuation_benchmarked"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "显示名称（可选，脚本会自动映射）"
+          },
+          "segment": {
+            "type": "string",
+            "enum": ["强", "中强", "中", "中弱", "弱"],
+            "description": "该维度评级"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["high", "medium", "low"]
+          },
+          "confidence_reason": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "description": "权重（0-1之间的小数，如 0.25）"
+          },
+          "key_strengths": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "key_risks": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "comparable_reference": {
+            "type": "string",
+            "description": "对标参考"
+          },
+          "missing_info": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "content": {
+            "type": "string",
+            "description": "详细分析叙述（支持 Markdown）"
+          },
+          "external_data_used": {
+            "type": "boolean",
+            "default": false
+          },
+          "external_data_refs": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "error": {
+            "type": "string"
+          },
+          "competitive_landscape": {
+            "type": "object",
+            "description": "结构化竞争图谱（market维度专用）",
+            "properties": {
+              "competitors": {
+                "type": "array",
+                "description": "竞品列表（含国内直接/间接、海外对标/参照四类）",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "category": { "type": "string", "description": "竞品类别：国内直接竞品/国内间接竞品/海外直接对标/海外参照" },
+                    "company": { "type": "string", "description": "公司名称" },
+                    "product": { "type": "string", "description": "主要产品" },
+                    "differentiation": { "type": "string", "description": "与标的核心区别" },
+                    "funding_stage": { "type": "string", "description": "融资阶段或估值" }
+                  }
+                }
+              },
+              "differentiation": { "type": "string", "description": "标的公司相对竞品的核心差异化" },
+              "big_tech_threat": { "type": "string", "description": "大厂威胁评估" },
+              "procurement_landscape": { "type": "string", "description": "采购/招标格局概述" }
+            }
+          },
+          "growth_path": {
+            "type": "object",
+            "description": "增长路径拆解（market维度专用）",
+            "properties": {
+              "short_term": { "type": "string", "description": "短期增长逻辑（0-12个月）" },
+              "mid_term": { "type": "string", "description": "中期增长逻辑（1-3年）" },
+              "long_term": { "type": "string", "description": "长期增长逻辑（3-5年）" },
+              "one_line_summary": { "type": "string", "description": "一句话增长路径总结" }
+            }
+          },
+          "pricing_analysis": {
+            "type": "object",
+            "description": "定价与行业基准分析（business维度专用）",
+            "properties": {
+              "product_pricing": { "type": "string", "description": "产品定价模式和价格区间" },
+              "industry_benchmark": { "type": "string", "description": "行业定价基准和对比" },
+              "revenue_ceiling": { "type": "string", "description": "基于定价的收入天花板估算" }
+            }
+          },
+          "valuation_analysis": {
+            "type": "object",
+            "description": "估值深度分析（financial维度专用）",
+            "properties": {
+              "public_comps": {
+                "type": "array",
+                "description": "二级市场可比公司PS对标表",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "company": { "type": "string" },
+                    "market": { "type": "string" },
+                    "revenue": { "type": "string" },
+                    "valuation": { "type": "string" },
+                    "ps_multiple": { "type": "string" },
+                    "growth_rate": { "type": "string" },
+                    "relevance": { "type": "string" }
+                  }
+                }
+              },
+              "private_comps": {
+                "type": "array",
+                "description": "一级市场可比交易表",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "company": { "type": "string" },
+                    "round": { "type": "string" },
+                    "amount": { "type": "string" },
+                    "post_money": { "type": "string" },
+                    "ps_multiple": { "type": "string" },
+                    "date": { "type": "string" },
+                    "relevance": { "type": "string" }
+                  }
+                }
+              },
+              "sensitivity_matrix": {
+                "type": "array",
+                "description": "估值敏感性矩阵（收入场景 x PS倍数）",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "scenario": { "type": "string" },
+                    "revenue": { "type": "string" },
+                    "ps_10x": { "type": "string" },
+                    "ps_15x": { "type": "string" },
+                    "ps_20x": { "type": "string" },
+                    "ps_25x": { "type": "string" },
+                    "ps_30x": { "type": "string" }
+                  }
+                }
+              },
+              "conclusion": { "type": "string", "description": "估值分析结论" }
+            }
+          }
+        }
+      }
+    },
+
+    "info_card": {
+      "type": "object",
+      "description": "Phase 1 信息压缩卡（可选）",
+      "properties": {
+        "value_proposition": { "type": "string" },
+        "plain_language_summary": {
+          "type": "string",
+          "description": "通俗产品解读：用非技术语言描述公司做什么、解决什么问题（面向非技术投资人）"
+        },
+        "use_case_example": {
+          "type": "string",
+          "description": "具体使用场景举例：一个最典型的客户使用故事"
+        },
+        "bp_completeness": { "type": "string" },
+        "key_metrics": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "funding_history": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "team_summary": { "type": "string" },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tag": { "type": "string" },
+              "description": { "type": "string" },
+              "bp_source": { "type": "string" },
+              "verification": { "type": "string" }
+            }
+          }
+        },
+        "concerns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tag": { "type": "string" },
+              "description": { "type": "string" },
+              "bp_source": { "type": "string" },
+              "verification": { "type": "string" }
+            }
+          }
+        },
+        "missing_info": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "severity": {
+                "type": "string",
+                "enum": ["critical", "important", "general"]
+              },
+              "description": { "type": "string" },
+              "verification": { "type": "string" }
+            }
+          }
+        },
+        "industry_snapshot": { "type": "string" },
+        "extra_observations": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "worth_deep_dive": { "type": "boolean" }
+      }
+    },
+
+    "pmf": {
+      "type": "object",
+      "description": "PMF 光谱评估（可选）",
+      "properties": {
+        "product_pmf": {
+          "type": "string",
+          "enum": ["完全无PMF", "弱PMF假设", "初步PMF", "清晰PMF", "强PMF"]
+        },
+        "product_pmf_signals": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "business_pmf": {
+          "type": "string",
+          "enum": ["完全无PMF", "弱PMF假设", "初步PMF", "清晰PMF", "强PMF"]
+        },
+        "business_pmf_signals": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "pseudo_pmf_risks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "risk_type": {
+                "type": "string",
+                "enum": ["subsidy_driven", "single_channel", "fake_retention", "sales_push", "price_masking", "policy_dependent"]
+              },
+              "description": { "type": "string" },
+              "evidence": { "type": "string" },
+              "risk_level": { "type": "string" }
+            }
+          }
+        },
+        "pseudo_pmf_risk_level": { "type": "string" },
+        "consistency_flag": { "type": "boolean" },
+        "consistency_gap": { "type": "number" },
+        "consistency_note": { "type": "string" },
+        "benchmark": {
+          "type": "object",
+          "properties": {
+            "core_metrics": { "type": "string" },
+            "clear_pmf_threshold": { "type": "string" },
+            "stage_expectation": { "type": "string" }
+          }
+        }
+      }
+    },
+
+    "external_data": {
+      "type": "object",
+      "description": "Phase 1.5 外部数据验证结果（可选）",
+      "properties": {
+        "sufficiency": {
+          "type": "string",
+          "enum": ["sufficient", "partial", "insufficient"]
+        },
+        "competitor_funding": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "summary": { "type": "string" },
+              "url": { "type": "string" },
+              "engagement": { "type": "string" }
+            }
+          }
+        },
+        "team_data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "summary": { "type": "string" },
+              "url": { "type": "string" }
+            }
+          }
+        },
+        "tech_data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "summary": { "type": "string" },
+              "url": { "type": "string" },
+              "engagement": { "type": "string" }
+            }
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+
+    "deal_memo": {
+      "type": "string",
+      "description": "Deal Memo 叙述内容（支持 Markdown）"
+    }
+  }
+}
